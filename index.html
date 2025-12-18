@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>수학으로 레벨업 - 비례식과 비례배분</title>
+  <style>
+    :root{
+      --bg:#0f1226; --panel:#171b39; --ink:#e8ecff; --sub:#9aa3d0;
+      --accent:#6ae3ff; --good:#3ce27a; --bad:#ff6b6b; --rare:#b794f4; --legend:#ffd166; --myth:#ff7de9; --unique:#6aff6a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans KR,Apple SD Gothic Neo,Arial,sans-serif;
+      color:var(--ink);
+      background:radial-gradient(1200px 600px at 70% -10%,#223 0%, #101325 55%, #0b0e1c 100%), var(--bg);
+    }
+    .wrap{height:100vh;max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-rows:auto 1fr}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:18px;margin:0;font-weight:800;letter-spacing:0.2px}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12px;color:var(--sub)}
+    .layout{display:grid;grid-template-columns: 460px 1fr; gap:12px; min-height:0}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;min-height:0}
+    .title{font-size:13px;color:var(--sub);margin-bottom:8px;letter-spacing:.2px}
+    .row{display:flex;gap:10px;align-items:center}
+    .bar{height:12px;background:#0d1125;border:1px solid rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7bffea)}
+    .hp>span{background:linear-gradient(90deg,#ff7a7a,#ffb3a7)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .big{font-size:24px;font-weight:800}
+    .muted{color:var(--sub)}
+    button{border:none;background:linear-gradient(180deg,#2b2f58,#1d2144);border:1px solid rgba(255,255,255,.12);color:var(--ink);padding:8px 10px;border-radius:10px;font-weight:700;cursor:pointer}
+    button:hover{filter:brightness(1.08)}
+    button:active{transform:translateY(1px)}
+    .btn-ghost{background:transparent;border:1px dashed rgba(255,255,255,.18)}
+    .btn-good{background:linear-gradient(180deg,#2a6d46,#1a4d33)}
+    .btn-bad{background:linear-gradient(180deg,#6d2a2a,#4d1a1a)}
+    input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0e1230;color:var(--ink);font-size:16px}
+    .monster{display:flex;align-items:center;gap:12px}
+    .monster .emoji{font-size:28px}
+    .weapon{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+    .weapon .tag{font-size:11px;color:#111;border-radius:999px;padding:2px 8px}
+    .r-rare{background:var(--rare);} .r-legend{background:var(--legend);} .r-myth{background:var(--myth);} .r-unique{background:var(--unique)}
+    .inv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow:auto;max-height:180px}
+    .note{font-size:12px;color:var(--sub)}
+    .problem{font-size:20px;font-weight:800;letter-spacing:.2px}
+    .log{height:140px;overflow:auto;background:#0d1026;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px;font-size:12px}
+    .range{font-size:12px;color:var(--sub)}
+    .small{font-size:12px}
+    .lives{display:flex;gap:6px}
+    .equipSlot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .boss{filter:drop-shadow(0 0 10px #ffcf66aa)}
+    .rightCol{display:grid;grid-template-rows:auto auto 1fr; gap:10px; min-height:0}
+    .footer{font-size:11px;color:var(--sub);opacity:.8}
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:1000}
+    .overlay .panel{background:#0f1230;border:1px solid rgba(255,255,255,.2);padding:18px;border-radius:12px;max-width:720px}
+
+    /* 보스/레어 연출 */
+    @keyframes bgPulse { 0%{box-shadow: inset 0 0 0 0 rgba(255,207,102,0);} 50%{box-shadow: inset 0 0 1000px 0 rgba(255,207,102,.12);} 100%{box-shadow: inset 0 0 0 0 rgba(255,207,102,0);} }
+    @keyframes flash { 0%{filter:none} 25%{filter:brightness(1.7)} 50%{filter:none} 75%{filter:brightness(1.4)} 100%{filter:none} }
+    @keyframes shake { 0%{transform:translate(0,0)} 20%{transform:translate(-2px,1px)} 40%{transform:translate(2px,-1px)} 60%{transform:translate(-1px,2px)} 80%{transform:translate(1px,-2px)} 100%{transform:translate(0,0)} }
+    @keyframes invPulse { 0%{box-shadow:0 0 0 0 rgba(106,227,255,0);} 50%{box-shadow:0 0 24px 4px rgba(106,227,255,.35)} 100%{box-shadow:0 0 0 0 rgba(106,227,255,0)} }
+    .boss-alert .wrap{animation:bgPulse 1.2s ease-in-out 2}
+    .boss-intro{animation:flash 1.2s ease-in-out 2}
+    .boss-shake{animation:shake .6s ease-in-out 2}
+    .inv-pulse{animation:invPulse .5s ease}
+
+    @keyframes bgPulseUnique { 0%{box-shadow: inset 0 0 0 0 rgba(106,255,106,0);} 50%{box-shadow: inset 0 0 1000px 0 rgba(106,255,106,.14);} 100%{box-shadow: inset 0 0 0 0 rgba(106,255,106,0);} }
+    @keyframes bgPulseLegend { 0%{box-shadow: inset 0 0 0 0 rgba(255,209,102,0);} 50%{box-shadow: inset 0 0 1000px 0 rgba(255,209,102,.16);} 100%{box-shadow: inset 0 0 0 0 rgba(255,209,102,0);} }
+    @keyframes bgPulseMyth { 0%{box-shadow: inset 0 0 0 0 rgba(255,125,233,0);} 50%{box-shadow: inset 0 0 1000px 0 rgba(255,125,233,.18);} 100%{box-shadow: inset 0 0 0 0 rgba(255,125,233,0);} }
+    .glow-unique .wrap{animation:bgPulseUnique .9s ease-in-out 1}
+    .glow-legend .wrap{animation:bgPulseLegend .9s ease-in-out 1}
+    .glow-myth .wrap{animation:bgPulseMyth .9s ease-in-out 1}
+    @keyframes floatUp { 0%{opacity:0; transform:translate(-50%,10px) scale(.95);} 20%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-40px) scale(1);} }
+    .fx-badge{position:fixed; left:50%; top:18%; padding:8px 12px; border-radius:12px; font-weight:800; letter-spacing:.2px; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.35); z-index:99; animation:floatUp 1.1s ease both}
+    .badge-unique{border-color:#6aff6a; box-shadow:0 0 16px rgba(106,255,106,.35)}
+    .badge-legend{border-color:#ffd166; box-shadow:0 0 16px rgba(255,209,102,.35)}
+    .badge-myth{border-color:#ff7de9; box-shadow:0 0 16px rgba(255,125,233,.35)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>수학으로 레벨업 - 비례식과 비례배분</h1>
+      <span class="pill">오프라인 · 단일 HTML · 자동 저장</span>
+      <button class="btn-ghost" id="btnRange">문제 범위</button>
+      <button class="btn-ghost" id="btnTests">개발자 테스트</button>
+      <button class="btn-ghost" id="btnDev">개발자 기능</button>
+      <button class="btn-ghost" id="btnReset">초기화</button>
+    </header>
+
+    <div class="layout">
+      <!-- 왼쪽 패널 -->
+      <section class="card" style="display:grid;grid-template-rows:auto auto auto 1fr;gap:8px;min-height:0">
+        <div>
+          <div class="title">플레이어</div>
+          <div class="grid2">
+            <div>
+              <div class="muted small">레벨</div>
+              <div class="big" id="level">1</div>
+            </div>
+            <div>
+              <div class="muted small">경험치</div>
+              <div class="bar"><span id="xpbar" style="width:0%"></span></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <div style="flex:1">
+              <div class="muted small">HP</div>
+              <div class="bar hp"><span id="hpbar" style="width:100%"></span></div>
+            </div>
+            <div style="width:120px;text-align:right">
+              <div class="muted small">공격력</div>
+              <div class="big" id="atk">5</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:6px">
+            <div class="muted small">스테이지 <strong id="stage">1-1</strong></div>
+            <div class="lives" id="lives"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="title">장비</div>
+          <div class="equipSlot">
+            <div id="equipA" class="weapon">
+              <span>🗡️ 무기 A 없음</span><span class="tag">빈 슬롯</span><span class="muted small">+0</span>
+            </div>
+            <div id="equipB" class="weapon">
+              <span>🗡️ 보조 슬롯 B (무기/방어구)</span><span class="tag">빈 슬롯</span><span class="muted small">+0</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="min-height:0">
+          <div class="title">인벤토리</div>
+          <div class="inv" id="inventory"></div>
+          <div class="row" style="justify-content:space-between; margin-top:6px">
+            <div class="note">아이템을 판매해 <strong>랜덤 뽑기</strong> 가능 (실패 75%)</div>
+            <button id="btnSellDraw" class="btn-ghost">판매→뽑기</button>
+          </div>
+        </div>
+
+        <div class="note">
+          정답을 맞히면 몬스터에게 피해! 처치 시 무기/방어구 드랍 + <strong>포션(10%)</strong>.
+          보스 처치 시 아이템 5개!
+        </div>
+      </section>
+
+      <!-- 오른쪽 패널 -->
+      <section class="card rightCol">
+        <div>
+          <div class="title">전투</div>
+          <div class="monster">
+            <div class="emoji" id="mobEmoji">👾</div>
+            <div style="flex:1">
+              <div class="row" style="justify-content:space-between">
+                <div class="muted">
+                  <span id="bossMark"></span>Lv.<span id="mobLv">1</span>
+                  <strong id="mobName">비례 슬라임</strong>
+                </div>
+                <div class="muted">HP <span id="mobHpText">20</span></div>
+              </div>
+              <div class="bar hp"><span id="mobHpBar" style="width:100%"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="title">문제</div>
+          <div class="problem" id="question">문제 준비 중…</div>
+          <div class="note" id="roundNote"></div>
+          <div class="row" style="margin-top:10px; gap:8px">
+            <input type="text" id="answer" placeholder="답 입력 (예: 6, 7500, 12000)" />
+            <button id="btnCheck" class="btn-good">정답!</button>
+            <button id="btnSkip" class="btn-bad">건너뛰기</button>
+            <button id="btnSkill" class="btn-ghost" title="희귀 이상 무기 장착 시 사용 가능 (몬스터당 1회)">스킬</button>
+            <button id="btnPotion" class="btn-ghost" title="전투 중 즉시 사용">포션 사용(0)</button>
+            <button id="btnDevKill" class="btn-ghost" style="display:none">즉시 처치(DEV)</button>
+          </div>
+        </div>
+
+        <div style="min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:8px">
+          <div>
+            <div class="title">전투 로그</div>
+            <div id="log" class="log"></div>
+          </div>
+          <div>
+            <div class="title">설정</div>
+            <div class="range">
+              <div>
+                난이도 자동: 레벨↑ →
+                <span class="muted">비례식 빈칸 채우기 → 비례식 활용(단가·거리 등) → 비례배분 기초 → 비례배분 응용</span>
+              </div>
+              <div class="note" style="margin-top:6px">
+                모든 문제의 <strong>답은 자연수</strong>이며,
+                <strong>단위(원, 개, 명 등)는 쓰지 않고 숫자만</strong> 입력합니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      © 비례식·비례배분 레벨업 · 6학년 2학기 3단원 • 저장은 브라우저 LocalStorage를 사용합니다.
+    </div>
+  </div>
+
+  <!-- 범위/테스트/게임오버 -->
+  <div class="overlay" id="ovRange">
+    <div class="panel">
+      <h3>문제 범위 (6학년 2학기 3단원 비례식과 비례배분)</h3>
+      <ul>
+        <li>① 간단한 비례식에서 빈칸에 알맞은 수 구하기 (정수)</li>
+        <li>② 같은 양을 기준으로 한 단가·속력 등의 비례 관계 파악하기</li>
+        <li>③ 비례식을 이용하여 ‘몇 개일 때 얼마인지’ 구하는 문제</li>
+        <li>④ 주어진 비로 수나 돈을 나누어 주는 비례배분 (기초)</li>
+        <li>⑤ 비의 합이 큰 경우의 비례배분 (정수로 나누어 떨어지는 경우)</li>
+      </ul>
+      <div style="text-align:right;margin-top:10px">
+        <button id="closeRange">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovTests">
+    <div class="panel">
+      <h3>개발자 테스트</h3>
+      <pre id="testOut" style="white-space:pre-wrap;background:#101431;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.08)">로딩 중…</pre>
+      <div style="text-align:right;margin-top:10px">
+        <button id="btnRunTests">테스트 다시 실행</button>
+        <button id="closeTests">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="gameover">
+    <div class="panel">
+      <h3>게임 오버</h3>
+      <p class="muted">목숨을 모두 소진했습니다. 처음부터 다시 도전!</p>
+      <div class="row" style="justify-content:flex-end;gap:8px">
+        <button id="btnRestart">처음부터</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+
+  function $(s){return document.querySelector(s);}
+  function setText(s,t){var e=$(s); if(e){e.textContent=t;}}
+  function setWidth(s,p){var e=$(s); if(e){e.style.width=p;}}
+
+  function openOverlay(id){
+    var el=document.getElementById(id);
+    if(!el){
+      var logEl=document.getElementById('log');
+      if(logEl){ logEl.innerHTML='[DEV] overlay not found: '+id+'<br>'+logEl.innerHTML; }
+      return;
+    }
+    el.style.display='flex';
+    el.style.zIndex='9999';
+    var firstInput=el.querySelector('input,button,select,textarea');
+    if(firstInput){
+      setTimeout(function(){firstInput.focus();},30);
+    }
+  }
+  function closeOverlay(id){
+    var el=document.getElementById(id);
+    if(el){ el.style.display='none'; }
+  }
+
+  function RNG(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+
+  var weapons=[
+    {name:'분수 단검',base:2,emoji:'🗡️'},
+    {name:'가분수 창',base:3,emoji:'🔱'},
+    {name:'기약 철퇴',base:4,emoji:'🔨'},
+    {name:'역수 활',base:5,emoji:'🏹'},
+    {name:'혼합수 대검',base:6,emoji:'⚔️'},
+    {name:'약분 표창',base:2,emoji:'🌀'},
+    {name:'분모 해머',base:4,emoji:'🔧'},
+    {name:'분자 채찍',base:3,emoji:'🪢'},
+    {name:'대분수 클레이모어',base:6,emoji:'🗡️'},
+    {name:'공배수 지팡이',base:3,emoji:'🪄'},
+    {name:'약분 커터',base:2,emoji:'✂️'},
+    {name:'동분모 메이스',base:4,emoji:'🧲'},
+    {name:'통분 창',base:5,emoji:'🥢'},
+    {name:'역수 쌍검',base:5,emoji:'🗡️'},
+    {name:'기약 미늘창',base:4,emoji:'🪙'},
+    {name:'분수 표식기',base:2,emoji:'📐'},
+    {name:'유리수 브레이커',base:6,emoji:'🛠️'},
+    {name:'약분 핸드캐넌',base:7,emoji:'🧨'},
+    {name:'분모 분쇄기',base:7,emoji:'🪓'},
+    {name:'통분 광창',base:6,emoji:'🔆'}
+  ];
+  var armors=[
+    {name:'분수 가죽갑옷',base:1,emoji:'🥋'},
+    {name:'약분 사슬옷',base:2,emoji:'⛓️'},
+    {name:'역수 철갑',base:3,emoji:'🦾'},
+    {name:'기약 판금갑',base:4,emoji:'🛡️'}
+  ];
+  var potions=[
+    {kind:'potion',name:'작은 회복 물약',heal:25,emoji:'🧪'},
+    {kind:'potion',name:'중간 회복 물약',heal:50,emoji:'🍷'},
+    {kind:'potion',name:'큰 회복 물약',heal:80,emoji:'🥤'}
+  ];
+
+  var rarities=[
+    {key:'common', label:'일반',  mult:1.0, cls:''},
+    {key:'rare',   label:'희귀',  mult:1.6, cls:'r-rare'},
+    {key:'unique', label:'유니크',mult:2.1, cls:'r-unique'},
+    {key:'legend', label:'전설',  mult:2.8, cls:'r-legend'},
+    {key:'myth',   label:'신화',  mult:3.6, cls:'r-myth'}
+  ];
+  function rarityMult(key){
+    var i;
+    for(i=0;i<rarities.length;i++){
+      if(rarities[i].key===key){ return rarities[i].mult; }
+    }
+    return 1.0;
+  }
+
+  var state={
+    level:1,xp:0,maxHp:100,hp:100,baseAtk:5,
+    weaponA:null,slotB:null,
+    inventory:[],items:[],
+    lives:1,
+    stage:{world:1,index:1,kills:0},
+    normalKills:0,spawnBossNext:false,skillUsed:false,
+    devMode:false,
+    mob:null
+  };
+
+  function weaponPower(it){
+    if(!it) return 0;
+    var baseGrow=Math.floor(state.level/3);
+    var baseVal = (typeof it.baseVal==="number" ? it.baseVal : it.base);
+    var base=baseVal + baseGrow;
+    var mult=rarityMult(it.rarity || it.clsKey);
+    var val=Math.round(base*mult);
+    return val;
+  }
+  function armorPower(it){
+    if(!it) return 0;
+    var baseGrow=Math.floor(state.level/4);
+    var baseVal=(typeof it.baseVal==="number" ? it.baseVal : it.base);
+    var base=baseVal + baseGrow;
+    var mult=rarityMult(it.rarity || it.clsKey);
+    return Math.max(1, Math.round(base*mult));
+  }
+  function totalAtk(){
+    var a=weaponPower(state.weaponA);
+    var b=(state.slotB && state.slotB.kind==='weapon')? weaponPower(state.slotB) : 0;
+    var levelBonus=(state.level-1)*2;
+    return state.baseAtk + levelBonus + a + b;
+  }
+  function totalDef(){
+    var fromB=(state.slotB && state.slotB.kind==='armor')? armorPower(state.slotB) : 0;
+    return fromB;
+  }
+  function needXpFor(lv){return 50+(lv-1)*25;}
+
+  function rollRarity(){
+    var r=Math.random();
+    if(r<0.0001) return {key:'myth', label:'신화', cls:'r-myth'};
+    if(r<0.01)   return {key:'legend', label:'전설', cls:'r-legend'};
+    if(r<0.06)   return {key:'unique', label:'유니크', cls:'r-unique'};
+    if(r<0.26)   return {key:'rare', label:'희귀', cls:'r-rare'};
+    return {key:'common', label:'일반', cls:''};
+  }
+  function rollWeapon(){
+    var rar=rollRarity();
+    var base=pick(weapons);
+    return {
+      kind:'weapon',
+      name:base.name,
+      baseVal:base.base,
+      rarity:rar.key,
+      label:rar.label,
+      cls:rar.cls,
+      emoji:base.emoji
+    };
+  }
+  function rollArmor(){
+    var rar=rollRarity();
+    var base=pick(armors);
+    return {
+      kind:'armor',
+      name:base.name,
+      baseVal:base.base,
+      rarity:rar.key,
+      label:rar.label,
+      cls:rar.cls,
+      emoji:'🛡️'
+    };
+  }
+  function rollPotion(){
+    return pick(potions);
+  }
+
+  function renderEquip(){
+    var a=state.weaponA, b=state.slotB;
+    var ea=document.getElementById('equipA');
+    var eb=document.getElementById('equipB');
+    if(ea){
+      if(a){
+        ea.innerHTML='<span>'+a.emoji+' '+a.name+'</span> <span class="tag '+a.cls+'">'+a.label+'</span> <span class="muted small">+'+weaponPower(a)+'</span>';
+      }else{
+        ea.innerHTML='<span>🗡️ 무기 A 없음</span><span class="tag">빈 슬롯</span><span class="muted small">+0</span>';
+      }
+    }
+    if(eb){
+      if(b){
+        if(b.kind==='weapon'){
+          eb.innerHTML='<span>'+b.emoji+' '+b.name+'</span> <span class="tag '+b.cls+'">'+b.label+'</span> <span class="muted small">+'+weaponPower(b)+'</span>';
+        }else{
+          eb.innerHTML='<span>🛡️ '+b.name+'</span> <span class="tag '+b.cls+'">'+b.label+'</span> <span class="muted small">방어 '+armorPower(b)+'</span>';
+        }
+      }else{
+        eb.innerHTML='<span>🗡️ 보조 슬롯 B (무기/방어구)</span><span class="tag">빈 슬롯</span><span class="muted small">+0</span>';
+      }
+    }
+  }
+
+  function renderInventory(){
+    var inv=document.getElementById('inventory');
+    if(!inv) return;
+    inv.innerHTML='';
+    var list=state.inventory.slice().reverse();
+    for(var idx=0; idx<list.length; idx++){
+      var it=list[idx];
+      var i=state.inventory.length-1-idx;
+      var div=document.createElement('div');
+      div.className='weapon';
+      if(it.kind==='weapon'){
+        div.innerHTML='<span>'+it.emoji+' '+it.name+'</span> <span class="tag '+it.cls+'">'+it.label+'</span> <span class="muted small">+'+weaponPower(it)+'</span> <span style="margin-left:auto"></span> <button data-i="'+i+'" data-type="wepA">A장착</button> <button data-i="'+i+'" data-type="slotB">B장착</button>';
+      }else if(it.kind==='armor'){
+        div.innerHTML='<span>🛡️ '+it.name+'</span> <span class="tag '+it.cls+'">'+it.label+'</span> <span class="muted small">방어 '+armorPower(it)+'</span> <span style="margin-left:auto"></span> <button data-i="'+i+'" data-type="slotB">B장착</button>';
+      }else if(it.kind==='potion'){
+        div.innerHTML='<span>'+it.emoji+' '+it.name+'</span> <span class="muted small">회복 '+it.heal+'</span>';
+      }
+      var buttons=div.querySelectorAll('button');
+      var bi;
+      for(bi=0; bi<buttons.length; bi++){
+        (function(btn){
+          btn.addEventListener('click', function(){
+            var idxInv=parseInt(btn.getAttribute('data-i'),10);
+            var item=state.inventory[idxInv];
+            var t=btn.getAttribute('data-type');
+            if(!item) return;
+            if(t==='wepA' && item.kind==='weapon'){
+              if(state.weaponA) state.inventory.push(state.weaponA);
+              state.weaponA=item;
+              state.inventory.splice(idxInv,1);
+            }else if(t==='slotB'){
+              if(state.slotB) state.inventory.push(state.slotB);
+              state.slotB=item;
+              state.inventory.splice(idxInv,1);
+            }
+            renderEquip();
+            renderInventory();
+            updateStatsUI();
+            renderSkillUI();
+            save();
+          });
+        })(buttons[bi]);
+      }
+      inv.appendChild(div);
+    }
+  }
+
+  function renderLives(){
+    var el=document.getElementById('lives');
+    if(!el) return;
+    el.innerHTML='';
+    for(var i=0;i<state.lives;i++){
+      var s=document.createElement('span');
+      s.textContent='❤';
+      el.appendChild(s);
+    }
+  }
+
+  function updatePotionUI(){
+    var c=0;
+    for(var i=0;i<state.items.length;i++){
+      if(state.items[i].kind==='potion') c++;
+    }
+    var b=document.getElementById('btnPotion');
+    if(b){
+      b.textContent='포션 사용('+c+')';
+      b.disabled = (c===0);
+    }
+  }
+
+  function updateStatsUI(){
+    setText('#level',state.level);
+    setText('#atk',totalAtk());
+    setWidth('#hpbar',(state.hp/state.maxHp*100).toFixed(1)+'%');
+    var need=needXpFor(state.level);
+    setWidth('#xpbar',Math.min(100,state.xp/need*100).toFixed(1)+'%');
+    renderLives();
+    updatePotionUI();
+  }
+
+  function gainXp(x){
+    state.xp+=x;
+    log('경험치 +'+x);
+    while(state.xp>=needXpFor(state.level)){
+      state.xp-=needXpFor(state.level);
+      state.level=state.level+1;
+      state.maxHp=state.maxHp+12;
+      state.hp=Math.min(state.maxHp,state.hp+20);
+      log('<strong>레벨 업!</strong> 현재 레벨 '+state.level);
+    }
+    save();
+    updateStatsUI();
+  }
+
+  function triggerRareDrop(rarity,name,label){
+    var root=document.documentElement;
+    var klass='';
+    if(rarity==='unique') klass='glow-unique';
+    else if(rarity==='legend') klass='glow-legend';
+    else if(rarity==='myth') klass='glow-myth';
+    if(klass){
+      root.classList.add(klass);
+      setTimeout(function(){ root.classList.remove(klass); }, 950);
+    }
+    var badge=document.createElement('div');
+    badge.className='fx-badge badge-'+rarity;
+    badge.textContent='★ '+label+' 드랍! '+name;
+    document.body.appendChild(badge);
+    setTimeout(function(){ badge.parentNode && badge.parentNode.removeChild(badge); }, 1200);
+    if(navigator && navigator.vibrate){ navigator.vibrate(60); }
+  }
+
+  function rollLoot(){
+    var gear=(Math.random()<0.65)? rollWeapon():rollArmor();
+    state.inventory.push(gear);
+    if(Math.random()<0.10){
+      state.items.push(rollPotion());
+      log('포션 드랍!');
+    }
+    save();
+    renderInventory();
+    var detail=(gear.kind==='weapon')? '(+'+weaponPower(gear)+')' : '(방어 '+armorPower(gear)+')';
+    log('전리품! <strong>'+gear.name+'</strong> '+detail+' — '+gear.label);
+    if(gear.rarity==='unique' || gear.rarity==='legend' || gear.rarity==='myth'){
+      triggerRareDrop(gear.rarity,gear.name,gear.label);
+    }
+  }
+
+  function rollBossLoot(){
+    var invEl=document.getElementById("inventory");
+    var invCard=invEl? invEl.parentElement:null;
+    for(var i=0;i<5;i++){
+      (function(i){
+        setTimeout(function(){
+          rollLoot();
+          if(invCard){
+            invCard.classList.add('inv-pulse');
+            setTimeout(function(){invCard.classList.remove('inv-pulse');},520);
+          }
+          log('보스 전리품 ×'+(i+1));
+        }, i*180);
+      })(i);
+    }
+  }
+
+  function newMonster(){
+    var lv=state.level + RNG(0,1) + (state.stage.world-1);
+    var names=['비례 슬라임','비 슬라임','배분 고블린','단가 망령','속력 늑대'];
+    var bossNames=['비례배분 거인','황금비 드래곤','비례 울프로드','분배 리치'];
+    var emojis=['👾','🟢','💀','📦','🐺'];
+
+    var baseHp=0, baseAtk=0;
+    if(lv<=2){
+      baseHp=RNG(6,10); baseAtk=RNG(1,3);
+    }else if(lv<=5){
+      baseHp=12+(lv-2)*6; baseAtk=3+(lv-2)*2;
+    }else{
+      baseHp=30+Math.floor((lv-5)*10);
+      baseAtk=7+Math.floor((lv-5)*3);
+    }
+    baseHp += (state.stage.world-1)*8;
+    baseAtk += (state.stage.world-1)*2;
+
+    var boss=false, name, emoji;
+    if(state.spawnBossNext){
+      boss=true;
+      state.spawnBossNext=false;
+      name=pick(bossNames);
+      emoji='🐉';
+      baseHp *= 3;
+      baseAtk *= 3;
+    }else{
+      name=pick(names);
+      emoji=pick(emojis);
+    }
+
+    state.mob={
+      name:name,
+      emoji:emoji,
+      level:lv,
+      maxHp:Math.round(baseHp),
+      hp:Math.round(baseHp),
+      atk:Math.round(baseAtk),
+      boss:boss
+    };
+    state.skillUsed=false;
+    updateMonsterUI();
+    renderSkillUI();
+    if(boss){
+      triggerBossIntro();
+      log('<strong>보스 등장!</strong> '+name+'(체력×3, 공격력×3)');
+    }
+  }
+
+  function updateMonsterUI(){
+    if(!state.mob) return;
+    var m=state.mob;
+    setText('#mobName',m.name);
+    setText('#mobLv',m.level);
+    setText('#mobHpText',m.hp);
+    setText('#bossMark',m.boss?'보스 · ':'');
+    var em=document.getElementById('mobEmoji');
+    if(em){
+      em.textContent=m.emoji;
+      em.className='emoji'+(m.boss?' boss':'');
+    }
+    setWidth('#mobHpBar',(m.hp/m.maxHp*100).toFixed(1)+'%');
+    setText('#stage',state.stage.world+'-'+state.stage.index);
+    renderLives();
+  }
+
+  function log(msg){
+    var el=document.getElementById('log');
+    var time=(new Date()).toLocaleTimeString();
+    if(el){ el.innerHTML='['+time+'] '+msg+'<br>'+el.innerHTML; }
+  }
+
+  function damageToMonster(){
+    var base=totalAtk();
+    var crit=Math.random()<0.1;
+    var dmg=crit?Math.round(base*1.6):base;
+    state.mob.hp=Math.max(0,state.mob.hp-dmg);
+    updateMonsterUI();
+    log('정답! 몬스터에게 '+dmg+' 피해'+(crit?' (치명타!)':'')+'.');
+    if(state.mob.hp===0){
+      var xp=(state.mob.boss?80:25)+state.mob.level*8;
+      gainXp(xp);
+      if(state.mob.boss){ rollBossLoot(); }
+      else{
+        state.normalKills++;
+        if(state.normalKills>=20){
+          state.spawnBossNext=true;
+          state.normalKills=0;
+        }
+        rollLoot();
+      }
+      state.stage.kills=state.stage.kills+1;
+      if(state.mob.boss){
+        state.stage.index=state.stage.index+1;
+        if(state.stage.index>10){
+          state.stage.world=state.stage.world+1;
+          state.stage.index=1;
+        }
+        log('<strong>스테이지 클리어!</strong> 다음 스테이지로 이동');
+      }
+      newMonster();
+    }
+  }
+
+  function damageToPlayer(){
+    var dmg=Math.max(1,state.mob.atk-totalDef());
+    state.hp=Math.max(0,state.hp-dmg);
+    updateStatsUI();
+    log('오답… 반격 '+dmg+' 피해 (방어 '+totalDef()+')');
+    if(state.hp===0){
+      state.lives=state.lives-1;
+      renderLives();
+      if(state.lives<=0){
+        var go=document.getElementById('gameover');
+        if(go){ go.style.display='flex'; }
+        return;
+      }
+      log('기절… 목숨 -1, HP 50 회복');
+      state.hp=Math.min(state.maxHp,50);
+      state.xp=Math.max(0,state.xp-10);
+      save();
+      updateStatsUI();
+    }
+  }
+
+  function round2(x){return Math.round(x*100)/100;}
+
+  // 입력 파서: 쉼표(,) 제거해서 1,200 -> 1200
+  function parseNumber(str){
+    if(str==null) return null;
+    str=String(str);
+    str=str.replace(/,/g,'');
+    str=str.replace(/\s+/g,'');
+    if(str==='') return null;
+    if(!/^[-]?\d+(?:\.\d+)?$/.test(str)) return null;
+    return Number(str);
+  }
+
+  // 비례식·비례배분 문제 생성
+  function makeProblem(level){
+    var text='', ans=0;
+
+    // 1) Lv 1~5: 비례식 빈칸 채우기
+    if(level<=5){
+      var a=RNG(1,9);
+      var b=RNG(1,9);
+      var k=RNG(2,9);
+      var c=a*k;
+      var d=b*k;
+      if(Math.random()<0.5){
+        text = a+':'+b+' = '+c+':? 에서 ?에 알맞은 수를 구하세요.';
+        ans = d;
+      }else{
+        text = '? : '+b+' = '+c+' : '+d+' 에서 ?에 알맞은 수를 구하세요.';
+        ans = a;
+      }
+      return {text:text, ans:ans, requireDigits:0, needRound:false};
+    }
+
+    // 2) Lv 6~10: 단가·수량 비례
+    if(level<=10){
+      var baseCount=RNG(2,5);
+      var otherCount=RNG(baseCount+1, baseCount+5);
+      var unitPrice=RNG(3,15)*100;
+      var total1=baseCount*unitPrice;
+      var ctxs=[
+        {item:'연필', unit:'자루'},
+        {item:'노트', unit:'권'},
+        {item:'우유', unit:'팩'},
+        {item:'사과', unit:'개'},
+        {item:'공책', unit:'권'}
+      ];
+      var cPick=pick(ctxs);
+      text = cPick.item+' '+baseCount+cPick.unit+'의 값이 '+total1+'원일 때, 같은 '+cPick.item+' '+otherCount+cPick.unit+'의 값은 얼마입니까?';
+      ans = unitPrice*otherCount;
+      return {text:text, ans:ans, requireDigits:0, needRound:false};
+    }
+
+    // 3) Lv 11+: 비례배분 (돈 나누기)
+    var aa=RNG(1,4);
+    var bb=RNG(1,4);
+    var sum=aa+bb;
+    var base=RNG(3,20)*100;
+    var total=sum*base;
+    if(Math.random()<0.5){
+      text = total+'원을 '+aa+':'+bb+'로 나누어 가질 때, 앞의 수에 해당하는 돈은 얼마입니까?';
+      ans = total*aa/sum;
+    }else{
+      text = total+'원을 '+aa+':'+bb+'로 나누어 가질 때, 뒤의 수에 해당하는 돈은 얼마입니까?';
+      ans = total*bb/sum;
+    }
+    return {text:text, ans:ans, requireDigits:0, needRound:false};
+  }
+
+  function nextProblem(){
+    try{
+      var p=makeProblem(state.level);
+      if(!p || !p.text) throw new Error('문제 생성 실패');
+      state.problem=p;
+      setText('#question', p.text);
+      setText('#roundNote','※ 답은 자연수로 쓰고, 단위(원, 개, 명 등)는 쓰지 마세요.');
+    }catch(err){
+      state.problem={
+        text:'2:3 = 4:? 에서 ?에 알맞은 수를 구하세요.',
+        ans:6,
+        requireDigits:0,
+        needRound:false
+      };
+      setText('#question', state.problem.text);
+      setText('#roundNote','※ 답은 자연수로 쓰고, 단위(원, 개, 명 등)는 쓰지 마세요.');
+      var el=document.getElementById('log');
+      if(el){ el.innerHTML='[문제 생성 오류] '+(err && err.message ? err.message : err)+'<br>'+el.innerHTML; }
+    }
+  }
+
+  function checkAnswer(){
+    var inp=document.getElementById('answer');
+    var val=inp? inp.value:'';
+    var num=parseNumber(val);
+    if(num===null){
+      log('숫자만 입력하세요. 예: 6, 7500, 12000 (쉼표는 자동 무시)');
+      if(inp) inp.value='';
+      return;
+    }
+    var p=state.problem;
+    var target = p.needRound ? round2(p.ans) : p.ans;
+    var tol = p.needRound ? 0.005 : (p.requireDigits>0 ? Math.pow(10,-p.requireDigits)/2 : 1e-9);
+    var ok = Math.abs(num-target)<=tol;
+    if(ok){
+      damageToMonster();
+      nextProblem();
+      if(inp) inp.value='';
+      save();
+    }else{
+      log('오답! 정답은 <strong>'+p.ans+'</strong>');
+      damageToPlayer();
+      nextProblem();
+      if(inp) inp.value='';
+      save();
+    }
+  }
+
+  function sellAndDraw(){
+    if(state.inventory.length===0){
+      log('판매할 아이템 없음');
+      return;
+    }
+    var sold=state.inventory.pop();
+    log('아이템 판매: '+sold.name+' — 제단에 바칩니다…');
+    if(Math.random()<0.75){
+      log('뽑기 실패! 판매 아이템이 파괴되었습니다. (75%)');
+      save();
+      renderInventory();
+      return;
+    }
+    var draw=(Math.random()<0.5)? rollWeapon():rollArmor();
+    state.inventory.push(draw);
+    var detail=(draw.kind==='weapon')? '(+'+weaponPower(draw)+')' : '(방어 '+armorPower(draw)+')';
+    log('뽑기 성공! '+draw.name+' '+detail+' — '+draw.label);
+    renderInventory();
+    save();
+  }
+
+  function bestSkillFromEquipment(){
+    var rank={
+      common:0,
+      rare:1,
+      unique:2,
+      legend:3,
+      myth:4
+    };
+    var pool=[];
+    if(state.weaponA) pool.push(state.weaponA);
+    if(state.slotB && state.slotB.kind==='weapon') pool.push(state.slotB);
+    if(pool.length===0) return null;
+
+    var best=null, rnk=-1;
+    var i;
+    for(i=0;i<pool.length;i++){
+      var it=pool[i];
+      var rv= (rank[it.rarity]!==undefined ? rank[it.rarity] : 0);
+      if(rv>rnk){
+        rnk=rv;
+        best=it;
+      }
+    }
+    if(!best || rnk<1) return null;
+
+    if(best.rarity==='rare')   return {name:'밀치기', mult:0.5};
+    if(best.rarity==='unique') return {name:'강타', mult:1.0};
+    if(best.rarity==='legend') return {name:'이연격', mult:2.0};
+    if(best.rarity==='myth')   return {name:'피타고라스 어택', mult:3.0};
+    return null;
+  }
+
+  function renderSkillUI(){
+    var btn=document.getElementById('btnSkill');
+    if(!btn) return;
+    var sk=bestSkillFromEquipment();
+    if(!sk){
+      btn.disabled=true;
+      btn.textContent='스킬';
+      btn.title='희귀 이상의 무기 장착 시 사용 가능';
+      return;
+    }
+    btn.disabled=state.skillUsed? true:false;
+    btn.textContent=sk.name+(state.skillUsed?' (사용됨)':'');
+    btn.title='몬스터당 1회 사용 가능';
+  }
+
+  function useSkill(){
+    var sk=bestSkillFromEquipment();
+    if(!sk){
+      log('사용할 스킬이 없습니다.');
+      return;
+    }
+    if(state.skillUsed){
+      log('이미 이번 몬스터에게 스킬을 사용했습니다.');
+      return;
+    }
+    var base=totalAtk();
+    var dmg=Math.max(1,Math.round(base*sk.mult));
+    state.skillUsed=true;
+    renderSkillUI();
+    state.mob.hp=Math.max(0,state.mob.hp-dmg);
+    updateMonsterUI();
+    log('스킬 '+sk.name+'! '+dmg+' 피해');
+    if(state.mob.hp===0){
+      var xp=(state.mob.boss?80:25)+state.mob.level*8;
+      gainXp(xp);
+      if(state.mob.boss){ rollBossLoot(); }
+      else{
+        state.normalKills++;
+        if(state.normalKills>=20){
+          state.spawnBossNext=true;
+          state.normalKills=0;
+        }
+        rollLoot();
+      }
+      state.stage.kills=state.stage.kills+1;
+      if(state.mob.boss){
+        state.stage.index=state.stage.index+1;
+        if(state.stage.index>10){
+          state.stage.world=state.stage.world+1;
+          state.stage.index=1;
+        }
+        log('<strong>스테이지 클리어!</strong> 다음 스테이지로 이동');
+      }
+      newMonster();
+    }
+  }
+
+  function usePotion(){
+    var idx=-1;
+    var i;
+    for(i=0;i<state.items.length;i++){
+      if(state.items[i].kind==='potion'){ idx=i; break; }
+    }
+    if(idx===-1){
+      log('포션이 없습니다.');
+      return;
+    }
+    var p=state.items[idx];
+    state.items.splice(idx,1);
+    var before=state.hp;
+    state.hp=clamp(state.hp+p.heal,0,state.maxHp);
+    log('포션 사용! HP +'+(state.hp-before)+' ('+p.name+')');
+    updateStatsUI();
+    save();
+  }
+
+  var DEV_PASSWORD='9827';
+
+  function submitDevPassword(){
+    var ip=document.getElementById('devPass');
+    var v=ip? ip.value:'';
+    if(v===DEV_PASSWORD){
+      state.devMode=true;
+      log('DEV 모드 활성화');
+      closeOverlay('ovDev');
+      renderDevUI();
+      save();
+    }else{
+      log('비밀번호가 올바르지 않습니다.');
+      if(ip){ ip.select(); ip.focus(); }
+    }
+  }
+
+  function cancelDevPassword(){
+    closeOverlay('ovDev');
+  }
+
+  function renderDevUI(){
+    var hdrBtn=document.getElementById('btnDev');
+    if(hdrBtn){
+      hdrBtn.textContent = state.devMode? '개발자 기능(ON)' : '개발자 기능';
+    }
+    var kill=document.getElementById('btnDevKill');
+    if(kill){
+      kill.style.display = state.devMode? 'inline-block':'none';
+    }
+  }
+
+  function devToggle(){
+    ensureDevModal();
+    if(state.devMode){
+      state.devMode=false;
+      log('DEV 모드 해제');
+      renderDevUI();
+      save();
+      return;
+    }
+    openOverlay('ovDev');
+    var ip=document.getElementById('devPass');
+    if(ip){
+      ip.value='';
+      setTimeout(function(){ ip.focus(); },30);
+    }
+  }
+
+  function ensureDevModal(){
+    var ov=document.getElementById('ovDev');
+    if(!ov){
+      var html=document.createElement('div');
+      html.className='overlay';
+      html.id='ovDev';
+      html.innerHTML='<div class="panel"><h3>개발자 기능 인증</h3><p class="muted">비밀번호를 입력하세요.</p><div class="row" style="gap:8px"><input type="password" id="devPass" placeholder="****" style="max-width:160px" /><button id="btnDevOk" class="btn-good">확인</button><button id="btnDevCancel" class="btn-ghost">취소</button></div></div>';
+      document.body.appendChild(html);
+    }
+    var btnDevOk=document.getElementById('btnDevOk');
+    if(btnDevOk){ btnDevOk.onclick=submitDevPassword; }
+    var btnDevCancel=document.getElementById('btnDevCancel');
+    if(btnDevCancel){ btnDevCancel.onclick=cancelDevPassword; }
+    var devPass=document.getElementById('devPass');
+    if(devPass){
+      devPass.onkeydown=function(e){
+        if(e.key==='Enter'){ submitDevPassword(); }
+      };
+    }
+  }
+
+  function devKill(){
+    if(!state.devMode) return;
+    var wasBoss = state.mob && state.mob.boss;
+    state.mob.hp=0;
+    updateMonsterUI();
+    log('DEV: 즉시 처치 실행');
+    var xp=(wasBoss?80:25)+state.mob.level*8;
+    gainXp(xp);
+    if(wasBoss){ rollBossLoot(); }
+    else{
+      state.normalKills++;
+      if(state.normalKills>=20){
+        state.spawnBossNext=true;
+        state.normalKills=0;
+      }
+      rollLoot();
+    }
+    state.stage.kills=state.stage.kills+1;
+    if(wasBoss){
+      state.stage.index=state.stage.index+1;
+      if(state.stage.index>10){
+        state.stage.world=state.stage.world+1;
+        state.stage.index=1;
+      }
+      log('<strong>스테이지 클리어!</strong> 다음 스테이지로 이동');
+    }
+    newMonster();
+  }
+
+  function save(){
+    try{
+      localStorage.setItem('fraction_game_proportion_v1', JSON.stringify(state));
+    }catch(e){}
+  }
+
+  function load(){
+    try{
+      var s=localStorage.getItem('fraction_game_proportion_v1');
+      if(!s) return;
+      var o=JSON.parse(s);
+      var k;
+      for(k in o){
+        if(Object.prototype.hasOwnProperty.call(o,k)){
+          state[k]=o[k];
+        }
+      }
+    }catch(e){}
+  }
+
+  function runTests(){
+    var out=document.getElementById('testOut');
+    var lines=[];
+    var pass=0,fail=0;
+    function t(name,cond){
+      var ok=!!cond;
+      if(ok) pass++; else fail++;
+      lines.push((ok?'✅':'❌')+' '+name);
+    }
+    var levels=[1,3,5,8,11,15,18];
+    for(var i=0;i<levels.length;i++){
+      var lv=levels[i];
+      var p=makeProblem(lv);
+      t('lv'+lv+' 문제 생성', p && typeof p.text==='string' && p.text.length>0);
+      t('lv'+lv+' 정답 숫자', p && typeof p.ans==='number' && !isNaN(p.ans));
+    }
+    if(out){
+      out.textContent = lines.join('\n')+'\n\n결과: '+pass+' passed, '+fail+' failed';
+    }
+  }
+
+  function triggerBossIntro(){
+    var wrap=document.querySelector('.wrap');
+    var mobE=document.getElementById('mobEmoji');
+    if(wrap) wrap.classList.add('boss-alert');
+    if(mobE){
+      mobE.classList.add('boss-intro','boss-shake');
+      setTimeout(function(){ mobE.classList.remove('boss-intro','boss-shake'); },1400);
+    }
+    setTimeout(function(){ if(wrap) wrap.classList.remove('boss-alert'); },1400);
+    if(navigator && navigator.vibrate){
+      navigator.vibrate([200,100,200]);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function(){
+    try{
+      load();
+      ensureDevModal();
+      renderEquip();
+      renderInventory();
+      updateStatsUI();
+      newMonster();
+      nextProblem();
+      renderSkillUI();
+      renderDevUI();
+
+      var btnCheck=document.getElementById('btnCheck');
+      if(btnCheck) btnCheck.addEventListener('click',checkAnswer);
+
+      var ans=document.getElementById('answer');
+      if(ans){
+        ans.addEventListener('keydown',function(e){
+          if(e.key==='Enter') checkAnswer();
+        });
+      }
+
+      var btnSkip=document.getElementById('btnSkip');
+      if(btnSkip){
+        btnSkip.addEventListener('click',function(){
+          log('문제 건너뛰기');
+          nextProblem();
+        });
+      }
+
+      var btnRange=document.getElementById('btnRange');
+      if(btnRange){
+        btnRange.addEventListener('click',function(){ openOverlay('ovRange'); });
+      }
+      var closeRange=document.getElementById('closeRange');
+      if(closeRange){
+        closeRange.addEventListener('click',function(){ closeOverlay('ovRange'); });
+      }
+
+      var btnReset=document.getElementById('btnReset');
+      if(btnReset){
+        btnReset.addEventListener('click',function(){
+          try{ localStorage.removeItem('fraction_game_proportion_v1'); }catch(e){}
+          location.reload();
+        });
+      }
+
+      var btnSellDraw=document.getElementById('btnSellDraw');
+      if(btnSellDraw){
+        btnSellDraw.addEventListener('click',sellAndDraw);
+      }
+
+      var btnRestart=document.getElementById('btnRestart');
+      if(btnRestart){
+        btnRestart.addEventListener('click',function(){
+          try{ localStorage.removeItem('fraction_game_proportion_v1'); }catch(e){}
+          location.reload();
+        });
+      }
+
+      var btnTests=document.getElementById('btnTests');
+      if(btnTests){
+        btnTests.addEventListener('click',function(){
+          runTests();
+          openOverlay('ovTests');
+        });
+      }
+      var btnRunTests=document.getElementById('btnRunTests');
+      if(btnRunTests){
+        btnRunTests.addEventListener('click',runTests);
+      }
+      var closeTests=document.getElementById('closeTests');
+      if(closeTests){
+        closeTests.addEventListener('click',function(){ closeOverlay('ovTests'); });
+      }
+
+      var btnSkill=document.getElementById('btnSkill');
+      if(btnSkill){
+        btnSkill.addEventListener('click',useSkill);
+      }
+      var btnPotion=document.getElementById('btnPotion');
+      if(btnPotion){
+        btnPotion.addEventListener('click',usePotion);
+      }
+      var btnDevKill=document.getElementById('btnDevKill');
+      if(btnDevKill){
+        btnDevKill.addEventListener('click',devKill);
+      }
+
+      var btnDev=document.getElementById('btnDev');
+      if(btnDev){
+        btnDev.addEventListener('click',devToggle);
+      }
+
+      // 혹시라도 문제 준비 중이면 한 번 더
+      setTimeout(function(){
+        var q=document.getElementById('question');
+        if(q && q.textContent.indexOf('문제 준비 중')>-1){ nextProblem(); }
+      },300);
+    }catch(initErr){
+      var el=document.getElementById('log');
+      if(el){
+        el.innerHTML='[초기화 오류] '+(initErr && initErr.message ? initErr.message : initErr)+'<br>'+el.innerHTML;
+      }
+    }
+  });
+
+  window.addEventListener('error',function(e){
+    var el=document.getElementById('log');
+    if(el){
+      el.innerHTML='[전역 오류] '+e.message+'<br>'+el.innerHTML;
+    }
+  });
+  </script>
+</body>
+</html>
